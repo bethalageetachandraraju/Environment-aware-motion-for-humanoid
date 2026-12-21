@@ -6,7 +6,6 @@
 <meta name="robots" content="noindex, nofollow">
 <style>:root{color-scheme:light}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 <title>G1 Scene-Aware Motion</title>
-<meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap">
 <style>
@@ -56,26 +55,62 @@ figcaption { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baselin
 .run { flex-basis: 100%; font-variant-numeric: tabular-nums; }
 header a { color: var(--fg); text-underline-offset: 3px; }
 a:focus-visible, video:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+:root { --tag3: #1d7a4a; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --tag3: #5fd08f; } }
+:root[data-theme="dark"] { --tag3: #5fd08f; }
+.d3 { background: var(--tag3); }
+.stage3 .tag { color: var(--tag3); }
+nav.jump { display: flex; flex-wrap: wrap; gap: 8px 10px; margin-top: 4px; }
+nav.jump a { font: 500 13px/1 var(--mono); color: var(--fg); text-decoration: none;
+  border: 1px solid var(--line); border-radius: 999px; padding: 8px 12px; background: var(--panel); }
+nav.jump a:hover { border-color: var(--accent); }
+nav.jump span { color: var(--muted); margin-left: 6px; }
+.part { padding-block: 24px 8px; }
+.part > .intro { display: grid; gap: 10px; max-width: 76ch; padding-block: 36px 18px;
+  border-top: 3px solid var(--fg); }
+.part > .intro h2 { font: 600 clamp(24px, 3vw, 32px)/1.15 var(--display); margin: 0; }
+.part > .intro p { margin: 0; color: var(--muted); }
+h3 { font: 600 22px/1.2 var(--display); margin: 0; }
+.stats { margin: -6px 0 0; font: 400 13px/1.45 var(--mono); color: var(--fg); }
+.sensor { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
+  gap: 18px; padding-block: 8px 20px; }
+.sensor figure { margin: 0; display: grid; gap: 8px; min-width: 0; }
+.sensor img, .sensor video { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 10px;
+  border: 1px solid var(--line); display: block; }
+.sensor figcaption { font: 400 13px/1.45 var(--mono); color: var(--muted); }
 </style>
 </head>
 <body>
-
 <div class="wrap">
   <header>
     <h1>Scene-aware motion on the G1</h1>
     <p class="lede">The robot gets one simple command, walk forward at a set speed (or stand
-      still), and finds its own way past walls, cones, low ceilings and people. Each scene shows the same
-      command twice: first the planner's motion played on the robot without physics, then the
-      full system, where an RL tracking policy executes that motion under physics.</p>
+      still), and finds its own way past walls, cones, low ceilings, debris and people. Each
+      scene shows the same command twice: first the planner's motion played on the robot
+      without physics, then the full system, where an RL tracking policy executes that motion
+      under physics. The last part swaps the exact obstacle list for a simulated head lidar.</p>
     <div class="legend">
       <span><i class="dot d1"></i><b>Stage 1</b> planner only, kinematic</span>
       <span><i class="dot d2"></i><b>Stage 2</b> planner + RL tracking policy, physics</span>
+      <span><i class="dot d3"></i><b>Stage 3</b> physics, obstacles from the head lidar</span>
       <span>Single runs, recorded at 50 fps</span>
     </div>
+    <nav class="jump" aria-label="Sections">
+      <a href="#paper">Paper scenes<span>10</span></a>
+      <a href="#courses">Obstacle courses<span>10</span></a>
+      <a href="#people">People<span>5</span></a>
+      <a href="#rescue">Search and rescue<span>4</span></a>
+      <a href="#lidar">Head lidar<span>8</span></a>
+    </nav>
   </header>
   <main>
+  <section class="part" id="paper">
+    <div class="intro"><h2>Scenes from the EMM paper</h2>
+      <p>The authors' demo scenes, rebuilt for the G1. One run each.</p></div>
+
     <section class="scene" id="s0-free">
-      <div class="head"><h2>Open floor</h2><p>Free walking on a 2 m/s command.</p></div>
+      <div class="head"><h3>Open floor</h3><p>Free walking on a 2 m/s command.</p></div>
       <div class="pair">
         <figure class="clip stage1">
           <div class="frame"><video src="videos/stage1_S0_free.mp4" poster="posters/stage1_S0_free.jpg"
@@ -91,7 +126,7 @@ a:focus-visible, video:focus-visible { outline: 2px solid var(--accent); outline
         </figure></div>
     </section>
     <section class="scene" id="s5-doors-busy">
-      <div class="head"><h2>Doorways with people crossing</h2><p>A wall with a 1.85 m and a 0.9 m door; ten people walk back and forth, six of them through the robot&#x27;s door.</p></div>
+      <div class="head"><h3>Doorways with people crossing</h3><p>A wall with a 1.85 m and a 0.9 m door; ten people walk back and forth, six of them through the robot&#x27;s door.</p></div>
       <div class="pair">
         <figure class="clip stage1">
           <div class="frame"><video src="videos/stage1_S5_doors_busy.mp4" poster="posters/stage1_S5_doors_busy.jpg"
@@ -107,7 +142,7 @@ a:focus-visible, video:focus-visible { outline: 2px solid var(--accent); outline
         </figure></div>
     </section>
     <section class="scene" id="s7-ceilings">
-      <div class="head"><h2>Low ceilings</h2><p>Overhead slabs low enough to force a crouch, then a crawl.</p></div>
+      <div class="head"><h3>Low ceilings</h3><p>Overhead slabs low enough to force a crouch, then a crawl.</p></div>
       <div class="pair">
         <figure class="clip stage1">
           <div class="frame"><video src="videos/stage1_S7_ceilings.mp4" poster="posters/stage1_S7_ceilings.jpg"
@@ -123,7 +158,7 @@ a:focus-visible, video:focus-visible { outline: 2px solid var(--accent); outline
         </figure></div>
     </section>
     <section class="scene" id="s8-crowd-dense">
-      <div class="head"><h2>Walking through a crowd</h2><p>Twenty people wander around a 12 m arena while the robot crosses it.</p></div>
+      <div class="head"><h3>Walking through a crowd</h3><p>Twenty people wander around a 12 m arena while the robot crosses it.</p></div>
       <div class="pair">
         <figure class="clip stage1">
           <div class="frame"><video src="videos/stage1_S8_crowd_dense.mp4" poster="posters/stage1_S8_crowd_dense.jpg"
@@ -139,7 +174,7 @@ a:focus-visible, video:focus-visible { outline: 2px solid var(--accent); outline
         </figure></div>
     </section>
     <section class="scene" id="s9-approaching-four">
-      <div class="head"><h2>People walking at the robot</h2><p>The robot is told to stand still; four people walk straight at it from four directions, 3.5 s apart. The Stage 2 clip is the first contact-free run of 8 recorded.</p></div>
+      <div class="head"><h3>People walking at the robot</h3><p>The robot is told to stand still; four people walk straight at it from four directions, 3.5 s apart. The Stage 2 clip is the first contact-free run of 8 recorded.</p></div>
       <div class="pair">
         <figure class="clip stage1">
           <div class="frame"><video src="videos/stage1_S9_approaching_four.mp4" poster="posters/stage1_S9_approaching_four.jpg"
@@ -155,7 +190,7 @@ a:focus-visible, video:focus-visible { outline: 2px solid var(--accent); outline
         </figure></div>
     </section>
     <section class="scene" id="s4-corridor-mid">
-      <div class="head"><h2>Corridor with an oncoming person</h2><p>A 1.2 m corridor with a person walking the other way.</p></div>
+      <div class="head"><h3>Corridor with an oncoming person</h3><p>A 1.2 m corridor with a person walking the other way.</p></div>
       <div class="pair">
         <figure class="clip stage1">
           <div class="frame"><video src="videos/stage1_S4_corridor_mid.mp4" poster="posters/stage1_S4_corridor_mid.jpg"
@@ -171,7 +206,7 @@ a:focus-visible, video:focus-visible { outline: 2px solid var(--accent); outline
         </figure></div>
     </section>
     <section class="scene" id="s4-corridor-two">
-      <div class="head"><h2>Wider corridor, two oncoming people</h2><p>A 1.55 m corridor; two people walk the other way, 7 m apart, the first on the robot&#x27;s left and the second on its right. The Stage 2 clip is the first contact-free run of 8 recorded.</p></div>
+      <div class="head"><h3>Wider corridor, two oncoming people</h3><p>A 1.55 m corridor; two people walk the other way, 7 m apart, the first on the robot&#x27;s left and the second on its right. The Stage 2 clip is the first contact-free run of 8 recorded.</p></div>
       <div class="pair">
         <figure class="clip stage1">
           <div class="frame"><video src="videos/stage1_S4_corridor_two.mp4" poster="posters/stage1_S4_corridor_two.jpg"
@@ -187,7 +222,7 @@ a:focus-visible, video:focus-visible { outline: 2px solid var(--accent); outline
         </figure></div>
     </section>
     <section class="scene" id="s2-cone-zigzag-door">
-      <div class="head"><h2>Cone slalom to a half-open door</h2><p>Cones in a 2.5 m corridor that ends at a partly closed door. Commanded at 1.0 m/s. The Stage 2 clip is the first of 12 recorded runs that reaches the door without contact; over 48 runs the full system reaches it in 21%.</p></div>
+      <div class="head"><h3>Cone slalom to a half-open door</h3><p>Cones in a 2.5 m corridor that ends at a partly closed door. Commanded at 1.0 m/s. The Stage 2 clip is the first of 12 recorded runs that reaches the door without contact; over 48 runs the full system reaches it in 21%.</p></div>
       <div class="pair">
         <figure class="clip stage1">
           <div class="frame"><video src="videos/stage1_S2_cone_zigzag_door.mp4" poster="posters/stage1_S2_cone_zigzag_door.jpg"
@@ -203,7 +238,7 @@ a:focus-visible, video:focus-visible { outline: 2px solid var(--accent); outline
         </figure></div>
     </section>
     <section class="scene" id="s1-narrowing-corridor">
-      <div class="head"><h2>Narrowing corridor</h2><p>A corridor that narrows from 1.1 m to 0.39 m.</p></div>
+      <div class="head"><h3>Narrowing corridor</h3><p>A corridor that narrows from 1.1 m to 0.39 m.</p></div>
       <div class="pair">
         <figure class="clip stage1">
           <div class="frame"><video src="videos/stage1_S1_narrowing_corridor.mp4" poster="posters/stage1_S1_narrowing_corridor.jpg"
@@ -219,7 +254,7 @@ a:focus-visible, video:focus-visible { outline: 2px solid var(--accent); outline
         </figure></div>
     </section>
     <section class="scene" id="s3-cone-field">
-      <div class="head"><h2>Dense cone field</h2><p>221 cones, the stress test from the EMM paper.</p></div>
+      <div class="head"><h3>Dense cone field</h3><p>221 cones, the stress test from the EMM paper.</p></div>
       <div class="pair">
         <figure class="clip stage1">
           <div class="frame"><video src="videos/stage1_S3_cone_field.mp4" poster="posters/stage1_S3_cone_field.jpg"
@@ -235,7 +270,7 @@ a:focus-visible, video:focus-visible { outline: 2px solid var(--accent); outline
         </figure></div>
     </section>
     <section class="scene" id="s10-random">
-      <div class="head"><h2>Random clutter and people</h2><p>Random cones, bollards, wall pieces and six people, different every run. The planner-only clip has the people but not the clutter, which is placed only in physics runs.</p></div>
+      <div class="head"><h3>Random clutter and people</h3><p>Random cones, bollards, wall pieces and six people, different every run. The planner-only clip has the people but not the clutter, which is placed only in physics runs.</p></div>
       <div class="pair">
         <figure class="clip stage1">
           <div class="frame"><video src="videos/stage1_S10_random.mp4" poster="posters/stage1_S10_random.jpg"
@@ -250,6 +285,527 @@ a:focus-visible, video:focus-visible { outline: 2px solid var(--accent); outline
             <span class="run">This run: 20 s · 28.5 m · no fall · contact in 1% of frames</span></figcaption>
         </figure></div>
     </section>
+  </section>
+  <section class="part" id="courses">
+    <div class="intro"><h2>Random obstacle courses</h2><p>Each course is 20 m long and generated from a seed. The robot gets one command, walk forward at 1.0 m/s, and a route layer picks which way round. Every course type has three levels and was run on 32 random courses per level, planner only and with physics. Clips: the hardest level at which one of the two recorded courses reaches the goal in physics without a fall; both stages show that same course. Physics numbers are from one run; rerunning moves one course type&#x27;s numbers by up to about 30 points.</p></div>
+    <section class="scene" id="posts">
+      <div class="head"><h3>Field of posts and cones</h3><p>An open field of posts and cones; the gaps shrink with the level.</p></div>
+      <p class="stats">Level 3, 32 random courses: planner only reaches the goal in 100%; with physics 100%, no falls.</p>
+      <div class="pair">
+        <figure class="clip stage1">
+          <div class="frame"><video src="videos/stage1_posts_L3_s0.mp4" poster="posters/stage1_posts_L3_s0.jpg"
+            muted loop playsinline preload="none" controls></video></div>
+          <figcaption><span class="tag">Stage 1</span><span class="kind">Planner only · kinematic, no physics</span>
+            <span class="run">This run: reached the goal in 21 s · no contact</span></figcaption>
+        </figure>
+        <figure class="clip stage2">
+          <div class="frame"><video src="videos/stage2_posts_L3_s0.mp4" poster="posters/stage2_posts_L3_s0.jpg"
+            muted loop playsinline preload="none" controls></video></div>
+          <figcaption><span class="tag">Stage 2</span><span class="kind">Planner + RL tracking policy · physics</span>
+            <span class="run">This run: reached the goal in 23 s · no fall · no contact</span></figcaption>
+        </figure>
+      </div>
+    </section>
+    <section class="scene" id="boxes">
+      <div class="head"><h3>Field of boxes</h3><p>An open field of randomly sized, randomly rotated boxes.</p></div>
+      <p class="stats">Level 3, 32 random courses: planner only reaches the goal in 100%; with physics 100%, no falls.</p>
+      <div class="pair">
+        <figure class="clip stage1">
+          <div class="frame"><video src="videos/stage1_boxes_L3_s1.mp4" poster="posters/stage1_boxes_L3_s1.jpg"
+            muted loop playsinline preload="none" controls></video></div>
+          <figcaption><span class="tag">Stage 1</span><span class="kind">Planner only · kinematic, no physics</span>
+            <span class="run">This run: reached the goal in 22 s · no contact</span></figcaption>
+        </figure>
+        <figure class="clip stage2">
+          <div class="frame"><video src="videos/stage2_boxes_L3_s1.mp4" poster="posters/stage2_boxes_L3_s1.jpg"
+            muted loop playsinline preload="none" controls></video></div>
+          <figcaption><span class="tag">Stage 2</span><span class="kind">Planner + RL tracking policy · physics</span>
+            <span class="run">This run: reached the goal in 23 s · no fall · no contact</span></figcaption>
+        </figure>
+      </div>
+    </section>
+    <section class="scene" id="baffles">
+      <div class="head"><h3>Slalom between baffle walls</h3><p>Walls stick out from alternating sides of a 4 m hallway: a slalom.</p></div>
+      <p class="stats">Level 3, 32 random courses: planner only reaches the goal in 100%; with physics 100%, no falls.</p>
+      <div class="pair">
+        <figure class="clip stage1">
+          <div class="frame"><video src="videos/stage1_baffles_L3_s0.mp4" poster="posters/stage1_baffles_L3_s0.jpg"
+            muted loop playsinline preload="none" controls></video></div>
+          <figcaption><span class="tag">Stage 1</span><span class="kind">Planner only · kinematic, no physics</span>
+            <span class="run">This run: reached the goal in 35 s · contact in under 1% of frames</span></figcaption>
+        </figure>
+        <figure class="clip stage2">
+          <div class="frame"><video src="videos/stage2_baffles_L3_s0.mp4" poster="posters/stage2_baffles_L3_s0.jpg"
+            muted loop playsinline preload="none" controls></video></div>
+          <figcaption><span class="tag">Stage 2</span><span class="kind">Planner + RL tracking policy · physics</span>
+            <span class="run">This run: reached the goal in 36 s · no fall · no contact</span></figcaption>
+        </figure>
+      </div>
+    </section>
+    <section class="scene" id="doors">
+      <div class="head"><h3>Hallway of offset doors</h3><p>Walls across a 6 m hallway, each with one door at a random offset.</p></div>
+      <p class="stats">Level 3, 32 random courses: planner only reaches the goal in 100%; with physics 100%, no falls.</p>
+      <div class="pair">
+        <figure class="clip stage1">
+          <div class="frame"><video src="videos/stage1_doors_L3_s0.mp4" poster="posters/stage1_doors_L3_s0.jpg"
+            muted loop playsinline preload="none" controls></video></div>
+          <figcaption><span class="tag">Stage 1</span><span class="kind">Planner only · kinematic, no physics</span>
+            <span class="run">This run: reached the goal in 21 s · no contact</span></figcaption>
+        </figure>
+        <figure class="clip stage2">
+          <div class="frame"><video src="videos/stage2_doors_L3_s0.mp4" poster="posters/stage2_doors_L3_s0.jpg"
+            muted loop playsinline preload="none" controls></video></div>
+          <figcaption><span class="tag">Stage 2</span><span class="kind">Planner + RL tracking policy · physics</span>
+            <span class="run">This run: reached the goal in 23 s · no fall · contact in under 1% of frames</span></figcaption>
+        </figure>
+      </div>
+    </section>
+    <section class="scene" id="corridor">
+      <div class="head"><h3>Winding corridor</h3><p>A winding corridor with bends at random offsets, narrowest at level 3.</p></div>
+      <p class="stats">Level 3, 32 random courses: planner only reaches the goal in 100%; with physics 100%, no falls.</p>
+      <div class="pair">
+        <figure class="clip stage1">
+          <div class="frame"><video src="videos/stage1_corridor_L3_s0.mp4" poster="posters/stage1_corridor_L3_s0.jpg"
+            muted loop playsinline preload="none" controls></video></div>
+          <figcaption><span class="tag">Stage 1</span><span class="kind">Planner only · kinematic, no physics</span>
+            <span class="run">This run: reached the goal in 21 s · no contact</span></figcaption>
+        </figure>
+        <figure class="clip stage2">
+          <div class="frame"><video src="videos/stage2_corridor_L3_s0.mp4" poster="posters/stage2_corridor_L3_s0.jpg"
+            muted loop playsinline preload="none" controls></video></div>
+          <figcaption><span class="tag">Stage 2</span><span class="kind">Planner + RL tracking policy · physics</span>
+            <span class="run">This run: reached the goal in 21 s · no fall · contact in under 1% of frames</span></figcaption>
+        </figure>
+      </div>
+    </section>
+    <section class="scene" id="dead-end">
+      <div class="head"><h3>Dead end</h3><p>A wall across the path, or a U-shaped trap open toward the robot; the route layer finds the way round.</p></div>
+      <p class="stats">Level 3, 32 random courses: planner only reaches the goal in 100%; with physics 100%, no falls.</p>
+      <div class="pair">
+        <figure class="clip stage1">
+          <div class="frame"><video src="videos/stage1_dead_end_L3_s0.mp4" poster="posters/stage1_dead_end_L3_s0.jpg"
+            muted loop playsinline preload="none" controls></video></div>
+          <figcaption><span class="tag">Stage 1</span><span class="kind">Planner only · kinematic, no physics</span>
+            <span class="run">This run: reached the goal in 23 s · no contact</span></figcaption>
+        </figure>
+        <figure class="clip stage2">
+          <div class="frame"><video src="videos/stage2_dead_end_L3_s0.mp4" poster="posters/stage2_dead_end_L3_s0.jpg"
+            muted loop playsinline preload="none" controls></video></div>
+          <figcaption><span class="tag">Stage 2</span><span class="kind">Planner + RL tracking policy · physics</span>
+            <span class="run">This run: reached the goal in 23 s · no fall · no contact</span></figcaption>
+        </figure>
+      </div>
+    </section>
+    <section class="scene" id="mixed">
+      <div class="head"><h3>Mixed course</h3><p>Three random sections (posts, a door, baffles, box clutter, a low ceiling) in a 6 m hallway.</p></div>
+      <p class="stats">Level 3, 32 random courses: planner only reaches the goal in 91%; with physics 50%, falls in 3%.</p>
+      <div class="pair">
+        <figure class="clip stage1">
+          <div class="frame"><video src="videos/stage1_mixed_L3_s0.mp4" poster="posters/stage1_mixed_L3_s0.jpg"
+            muted loop playsinline preload="none" controls></video></div>
+          <figcaption><span class="tag">Stage 1</span><span class="kind">Planner only · kinematic, no physics</span>
+            <span class="run">This run: reached the goal in 39 s · contact in 35% of frames</span></figcaption>
+        </figure>
+        <figure class="clip stage2">
+          <div class="frame"><video src="videos/stage2_mixed_L3_s0.mp4" poster="posters/stage2_mixed_L3_s0.jpg"
+            muted loop playsinline preload="none" controls></video></div>
+          <figcaption><span class="tag">Stage 2</span><span class="kind">Planner + RL tracking policy · physics</span>
+            <span class="run">This run: reached the goal in 44 s · no fall · contact in 9% of frames</span></figcaption>
+        </figure>
+      </div>
+    </section>
+    <section class="scene" id="ceiling">
+      <div class="head"><h3>Low ceilings</h3><p>A 2 m hallway under low ceilings: a crouch under 1.2 m at level 1. Ceilings are drawn see-through so the crouch stays visible.</p></div>
+      <p class="stats">Level 1, 32 random courses: planner only reaches the goal in 100%; with physics 75%, falls in 19%.</p>
+      <div class="pair">
+        <figure class="clip stage1">
+          <div class="frame"><video src="videos/stage1_ceiling_L1_s1.mp4" poster="posters/stage1_ceiling_L1_s1.jpg"
+            muted loop playsinline preload="none" controls></video></div>
+          <figcaption><span class="tag">Stage 1</span><span class="kind">Planner only · kinematic, no physics</span>
+            <span class="run">This run: reached the goal in 22 s · no contact</span></figcaption>
+        </figure>
+        <figure class="clip stage2">
+          <div class="frame"><video src="videos/stage2_ceiling_L1_s1.mp4" poster="posters/stage2_ceiling_L1_s1.jpg"
+            muted loop playsinline preload="none" controls></video></div>
+          <figcaption><span class="tag">Stage 2</span><span class="kind">Planner + RL tracking policy · physics</span>
+            <span class="run">This run: reached the goal in 23 s · no fall · no contact</span></figcaption>
+        </figure>
+      </div>
+    </section>
+    <section class="scene" id="squeeze">
+      <div class="head"><h3>Slits narrower than the robot</h3><p>Four walls across a 4 m hallway, each with an opening of 0.55 m at level 3, narrower than the robot&#x27;s 0.64 m span: it turns sideways to fit.</p></div>
+      <p class="stats">Level 3, 32 random courses: planner only reaches the goal in 100%; with physics 94%, falls in 6%.</p>
+      <div class="pair">
+        <figure class="clip stage1">
+          <div class="frame"><video src="videos/stage1_squeeze_L3_s0.mp4" poster="posters/stage1_squeeze_L3_s0.jpg"
+            muted loop playsinline preload="none" controls></video></div>
+          <figcaption><span class="tag">Stage 1</span><span class="kind">Planner only · kinematic, no physics</span>
+            <span class="run">This run: reached the goal in 27 s · contact in 7% of frames</span></figcaption>
+        </figure>
+        <figure class="clip stage2">
+          <div class="frame"><video src="videos/stage2_squeeze_L3_s0.mp4" poster="posters/stage2_squeeze_L3_s0.jpg"
+            muted loop playsinline preload="none" controls></video></div>
+          <figcaption><span class="tag">Stage 2</span><span class="kind">Planner + RL tracking policy · physics</span>
+            <span class="run">This run: reached the goal in 33 s · no fall · contact in 3% of frames</span></figcaption>
+        </figure>
+      </div>
+    </section>
+    <section class="scene" id="gauntlet">
+      <div class="head"><h3>Gauntlet</h3><p>A 4 m hallway: a slit, a 0.95 m ceiling, a channel and another slit (0.55 m openings), with three people crossing between the sections.</p></div>
+      <p class="stats">Level 3, 32 random courses: planner only reaches the goal in 100%; with physics 59%, falls in 31%.</p>
+      <div class="pair">
+        <figure class="clip stage1">
+          <div class="frame"><video src="videos/stage1_gauntlet_L3_s1.mp4" poster="posters/stage1_gauntlet_L3_s1.jpg"
+            muted loop playsinline preload="none" controls></video></div>
+          <figcaption><span class="tag">Stage 1</span><span class="kind">Planner only · kinematic, no physics</span>
+            <span class="run">This run: reached the goal in 35 s · contact in 3% of frames</span></figcaption>
+        </figure>
+        <figure class="clip stage2">
+          <div class="frame"><video src="videos/stage2_gauntlet_L3_s1.mp4" poster="posters/stage2_gauntlet_L3_s1.jpg"
+            muted loop playsinline preload="none" controls></video></div>
+          <figcaption><span class="tag">Stage 2</span><span class="kind">Planner + RL tracking policy · physics</span>
+            <span class="run">This run: reached the goal in 40 s · no fall · contact in 2% of frames</span></figcaption>
+        </figure>
+      </div>
+    </section>
+  </section>
+  <section class="part" id="people">
+    <div class="intro"><h2>Random courses with people</h2><p>Same setup with people walking. They ignore the robot; the planner sees their positions and velocities.</p></div>
+    <section class="scene" id="crowd">
+      <div class="head"><h3>Crossing a wandering crowd</h3><p>Twenty people wander across the course; no static obstacles.</p></div>
+      <p class="stats">Level 3, 32 random courses: planner only reaches the goal in 100%; with physics 100%, no falls.</p>
+      <div class="pair">
+        <figure class="clip stage1">
+          <div class="frame"><video src="videos/stage1_crowd_L3_s1.mp4" poster="posters/stage1_crowd_L3_s1.jpg"
+            muted loop playsinline preload="none" controls></video></div>
+          <figcaption><span class="tag">Stage 1</span><span class="kind">Planner only · kinematic, no physics</span>
+            <span class="run">This run: reached the goal in 25 s · contact in 4% of frames</span></figcaption>
+        </figure>
+        <figure class="clip stage2">
+          <div class="frame"><video src="videos/stage2_crowd_L3_s1.mp4" poster="posters/stage2_crowd_L3_s1.jpg"
+            muted loop playsinline preload="none" controls></video></div>
+          <figcaption><span class="tag">Stage 2</span><span class="kind">Planner + RL tracking policy · physics</span>
+            <span class="run">This run: reached the goal in 23 s · no fall · contact in under 1% of frames</span></figcaption>
+        </figure>
+      </div>
+    </section>
+    <section class="scene" id="crossing">
+      <div class="head"><h3>People crossing the hallway</h3><p>Ten people walk back and forth across a 6 m hallway at 1.2 m/s, ignoring the robot.</p></div>
+      <p class="stats">Level 3, 32 random courses: planner only reaches the goal in 100%; with physics 100%, no falls.</p>
+      <div class="pair">
+        <figure class="clip stage1">
+          <div class="frame"><video src="videos/stage1_crossing_L3_s0.mp4" poster="posters/stage1_crossing_L3_s0.jpg"
+            muted loop playsinline preload="none" controls></video></div>
+          <figcaption><span class="tag">Stage 1</span><span class="kind">Planner only · kinematic, no physics</span>
+            <span class="run">This run: reached the goal in 34 s · contact in 9% of frames</span></figcaption>
+        </figure>
+        <figure class="clip stage2">
+          <div class="frame"><video src="videos/stage2_crossing_L3_s0.mp4" poster="posters/stage2_crossing_L3_s0.jpg"
+            muted loop playsinline preload="none" controls></video></div>
+          <figcaption><span class="tag">Stage 2</span><span class="kind">Planner + RL tracking policy · physics</span>
+            <span class="run">This run: reached the goal in 24 s · no fall · contact in 1% of frames</span></figcaption>
+        </figure>
+      </div>
+    </section>
+    <section class="scene" id="oncoming">
+      <div class="head"><h3>People walking at the robot</h3><p>Six people walk at the robot along a 4 m hallway and turn back at the ends.</p></div>
+      <p class="stats">Level 3, 32 random courses: planner only reaches the goal in 100%; with physics 94%, falls in 6%.</p>
+      <div class="pair">
+        <figure class="clip stage1">
+          <div class="frame"><video src="videos/stage1_oncoming_L3_s1.mp4" poster="posters/stage1_oncoming_L3_s1.jpg"
+            muted loop playsinline preload="none" controls></video></div>
+          <figcaption><span class="tag">Stage 1</span><span class="kind">Planner only · kinematic, no physics</span>
+            <span class="run">This run: reached the goal in 21 s · contact in 1% of frames</span></figcaption>
+        </figure>
+        <figure class="clip stage2">
+          <div class="frame"><video src="videos/stage2_oncoming_L3_s1.mp4" poster="posters/stage2_oncoming_L3_s1.jpg"
+            muted loop playsinline preload="none" controls></video></div>
+          <figcaption><span class="tag">Stage 2</span><span class="kind">Planner + RL tracking policy · physics</span>
+            <span class="run">This run: reached the goal in 28 s · no fall · contact in 8% of frames</span></figcaption>
+        </figure>
+      </div>
+    </section>
+    <section class="scene" id="narrow-people">
+      <div class="head"><h3>Head-on people in a narrow hallway</h3><p>Three people walk head-on at the robot in a 1.6 m hallway: passing needs a sidestep or turning sideways.</p></div>
+      <p class="stats">Level 3, 32 random courses: planner only reaches the goal in 100%; with physics 94%, falls in 6%.</p>
+      <div class="pair">
+        <figure class="clip stage1">
+          <div class="frame"><video src="videos/stage1_narrow_people_L3_s1.mp4" poster="posters/stage1_narrow_people_L3_s1.jpg"
+            muted loop playsinline preload="none" controls></video></div>
+          <figcaption><span class="tag">Stage 1</span><span class="kind">Planner only · kinematic, no physics</span>
+            <span class="run">This run: reached the goal in 20 s · no contact</span></figcaption>
+        </figure>
+        <figure class="clip stage2">
+          <div class="frame"><video src="videos/stage2_narrow_people_L3_s1.mp4" poster="posters/stage2_narrow_people_L3_s1.jpg"
+            muted loop playsinline preload="none" controls></video></div>
+          <figcaption><span class="tag">Stage 2</span><span class="kind">Planner + RL tracking policy · physics</span>
+            <span class="run">This run: reached the goal in 21 s · no fall · contact in under 1% of frames</span></figcaption>
+        </figure>
+      </div>
+    </section>
+    <section class="scene" id="mixed-people">
+      <div class="head"><h3>Mixed course with people</h3><p>A mixed course with four people crossing between its sections.</p></div>
+      <p class="stats">Level 3, 32 random courses: planner only reaches the goal in 100%; with physics 44%, falls in 16%.</p>
+      <div class="pair">
+        <figure class="clip stage1">
+          <div class="frame"><video src="videos/stage1_mixed_people_L3_s1.mp4" poster="posters/stage1_mixed_people_L3_s1.jpg"
+            muted loop playsinline preload="none" controls></video></div>
+          <figcaption><span class="tag">Stage 1</span><span class="kind">Planner only · kinematic, no physics</span>
+            <span class="run">This run: reached the goal in 28 s · contact in 2% of frames</span></figcaption>
+        </figure>
+        <figure class="clip stage2">
+          <div class="frame"><video src="videos/stage2_mixed_people_L3_s1.mp4" poster="posters/stage2_mixed_people_L3_s1.jpg"
+            muted loop playsinline preload="none" controls></video></div>
+          <figcaption><span class="tag">Stage 2</span><span class="kind">Planner + RL tracking policy · physics</span>
+            <span class="run">This run: reached the goal in 28 s · no fall · contact in 2% of frames</span></figcaption>
+        </figure>
+      </div>
+    </section>
+  </section>
+  <section class="part" id="rescue">
+    <div class="intro"><h2>Search and rescue</h2><p>Debris, crates, fallen beams, sagging panels and swinging cables. Panels and ceilings are drawn see-through so the crouch stays visible.</p></div>
+    <section class="scene" id="rubble">
+      <div class="head"><h3>Search and rescue: rubble</h3><p>A collapsed corridor: fallen beams on the floor, crates and piles of concrete.</p></div>
+      <p class="stats">Level 3, 32 random courses: planner only reaches the goal in 97%; with physics 94%, no falls.</p>
+      <div class="pair">
+        <figure class="clip stage1">
+          <div class="frame"><video src="videos/stage1_rubble_L3_s1.mp4" poster="posters/stage1_rubble_L3_s1.jpg"
+            muted loop playsinline preload="none" controls></video></div>
+          <figcaption><span class="tag">Stage 1</span><span class="kind">Planner only · kinematic, no physics</span>
+            <span class="run">This run: reached the goal in 23 s · no contact</span></figcaption>
+        </figure>
+        <figure class="clip stage2">
+          <div class="frame"><video src="videos/stage2_rubble_L3_s1.mp4" poster="posters/stage2_rubble_L3_s1.jpg"
+            muted loop playsinline preload="none" controls></video></div>
+          <figcaption><span class="tag">Stage 2</span><span class="kind">Planner + RL tracking policy · physics</span>
+            <span class="run">This run: reached the goal in 24 s · no fall · no contact</span></figcaption>
+        </figure>
+      </div>
+    </section>
+    <section class="scene" id="collapse">
+      <div class="head"><h3>Search and rescue: collapsed hallway</h3><p>Beams wedged across a hallway and sagging ceiling panels to crouch under, crates on the floor.</p></div>
+      <p class="stats">Level 2, 32 random courses: planner only reaches the goal in 81%; with physics 34%, falls in 56%.</p>
+      <div class="pair">
+        <figure class="clip stage1">
+          <div class="frame"><video src="videos/stage1_collapse_L2_s1.mp4" poster="posters/stage1_collapse_L2_s1.jpg"
+            muted loop playsinline preload="none" controls></video></div>
+          <figcaption><span class="tag">Stage 1</span><span class="kind">Planner only · kinematic, no physics</span>
+            <span class="run">This run: reached the goal in 53 s · contact in 2% of frames</span></figcaption>
+        </figure>
+        <figure class="clip stage2">
+          <div class="frame"><video src="videos/stage2_collapse_L2_s1.mp4" poster="posters/stage2_collapse_L2_s1.jpg"
+            muted loop playsinline preload="none" controls></video></div>
+          <figcaption><span class="tag">Stage 2</span><span class="kind">Planner + RL tracking policy · physics</span>
+            <span class="run">This run: reached the goal in 23 s · no fall · contact in 1% of frames</span></figcaption>
+        </figure>
+      </div>
+    </section>
+    <section class="scene" id="cables">
+      <div class="head"><h3>Search and rescue: swinging cables</h3><p>Cables with weights swing across the hallway at torso height: avoid them or time the pass.</p></div>
+      <p class="stats">Level 2, 32 random courses: planner only reaches the goal in 94%; with physics 59%, falls in 34%.</p>
+      <div class="pair">
+        <figure class="clip stage1">
+          <div class="frame"><video src="videos/stage1_cables_L2_s1.mp4" poster="posters/stage1_cables_L2_s1.jpg"
+            muted loop playsinline preload="none" controls></video></div>
+          <figcaption><span class="tag">Stage 1</span><span class="kind">Planner only · kinematic, no physics</span>
+            <span class="run">This run: reached the goal in 39 s · contact in under 1% of frames</span></figcaption>
+        </figure>
+        <figure class="clip stage2">
+          <div class="frame"><video src="videos/stage2_cables_L2_s1.mp4" poster="posters/stage2_cables_L2_s1.jpg"
+            muted loop playsinline preload="none" controls></video></div>
+          <figcaption><span class="tag">Stage 2</span><span class="kind">Planner + RL tracking policy · physics</span>
+            <span class="run">This run: reached the goal in 31 s · no fall · no contact</span></figcaption>
+        </figure>
+      </div>
+    </section>
+    <section class="scene" id="sar-site">
+      <div class="head"><h3>Search and rescue site</h3><p>Rubble first, then beams and panels to crouch under, then swinging cables.</p></div>
+      <p class="stats">Level 3, 32 random courses: planner only reaches the goal in 100%; with physics 53%, falls in 44%.</p>
+      <div class="pair">
+        <figure class="clip stage1">
+          <div class="frame"><video src="videos/stage1_sar_site_L3_s0.mp4" poster="posters/stage1_sar_site_L3_s0.jpg"
+            muted loop playsinline preload="none" controls></video></div>
+          <figcaption><span class="tag">Stage 1</span><span class="kind">Planner only · kinematic, no physics</span>
+            <span class="run">This run: reached the goal in 23 s · contact in under 1% of frames</span></figcaption>
+        </figure>
+        <figure class="clip stage2">
+          <div class="frame"><video src="videos/stage2_sar_site_L3_s0.mp4" poster="posters/stage2_sar_site_L3_s0.jpg"
+            muted loop playsinline preload="none" controls></video></div>
+          <figcaption><span class="tag">Stage 2</span><span class="kind">Planner + RL tracking policy · physics</span>
+            <span class="run">This run: reached the goal in 51 s · no fall · contact in under 1% of frames</span></figcaption>
+        </figure>
+      </div>
+    </section>
+  </section>
+  <section class="part" id="lidar">
+    <div class="intro"><h2>Head lidar instead of the obstacle list</h2>
+      <p>A simulated Livox Mid-360 on the robot's head replaces the exact obstacle list. It uses
+        the sensor's non-repeating scan pattern, about 200,000 points per second. Its hits are kept
+        for 1 s in 20 cm cells, and the planner sees them as disks. Green dots show a sample of
+        600 hits per frame. Each pair shows the same course with the exact list and with the lidar.
+        On static courses at level 3 the best setting reaches the goal in 92&ndash;100%. Walking
+        people are the open problem: the lidar gives no velocities.</p></div>
+    <div class="sensor">
+      <figure><img src="lidar/Hero_main.png" alt="The G1 with the simulated head Mid-360 and its
+        point cloud" loading="lazy"><figcaption>Our Mid-360 simulator on the G1 in mjlab</figcaption>
+      </figure>
+      <figure><video src="lidar/live_scan.mp4" muted loop playsinline preload="none"
+        aria-label="Live Mid-360 frames while the G1 walks"></video>
+        <figcaption>Live frames while the robot walks</figcaption></figure>
+    </div>
+    <section class="scene" id="lidar-posts">
+      <div class="head"><h3>Field of posts and cones, level 3</h3>
+        <p>An open field of posts and cones; the gaps shrink with the level.</p></div>
+      <p class="stats">Level 3, 12 random courses with the lidar: reaches the goal in 92%, no falls.</p>
+      <div class="pair">
+        <figure class="clip stage2">
+          <div class="frame"><video src="videos/stage2_posts_L3_s0.mp4" poster="posters/stage2_posts_L3_s0.jpg"
+            muted loop playsinline preload="none" controls></video></div>
+          <figcaption><span class="tag">Stage 2</span><span class="kind">Planner + RL tracking policy · physics (exact obstacle list)</span>
+            <span class="run">This run: reached the goal in 23 s · no fall · no contact</span></figcaption>
+        </figure>
+        <figure class="clip stage3">
+          <div class="frame"><video src="videos/stage3_posts_L3_s0.mp4" poster="posters/stage3_posts_L3_s0.jpg"
+            muted loop playsinline preload="none" controls></video></div>
+          <figcaption><span class="tag">Stage 3</span><span class="kind">Physics · obstacles from the head lidar (no safety margin)</span>
+            <span class="run">This run: reached the goal in 23 s · no fall · no contact</span></figcaption>
+        </figure>
+      </div>
+    </section>
+    <section class="scene" id="lidar-doors">
+      <div class="head"><h3>Hallway of offset doors, level 3</h3>
+        <p>Walls across a 6 m hallway, each with one door at a random offset.</p></div>
+      <p class="stats">Level 3, 12 random courses with the lidar: reaches the goal in 100%, no falls.</p>
+      <div class="pair">
+        <figure class="clip stage2">
+          <div class="frame"><video src="videos/stage2_doors_L3_s0.mp4" poster="posters/stage2_doors_L3_s0.jpg"
+            muted loop playsinline preload="none" controls></video></div>
+          <figcaption><span class="tag">Stage 2</span><span class="kind">Planner + RL tracking policy · physics (exact obstacle list)</span>
+            <span class="run">This run: reached the goal in 23 s · no fall · contact in under 1% of frames</span></figcaption>
+        </figure>
+        <figure class="clip stage3">
+          <div class="frame"><video src="videos/stage3_doors_L3_s0.mp4" poster="posters/stage3_doors_L3_s0.jpg"
+            muted loop playsinline preload="none" controls></video></div>
+          <figcaption><span class="tag">Stage 3</span><span class="kind">Physics · obstacles from the head lidar (no safety margin)</span>
+            <span class="run">This run: reached the goal in 26 s · no fall · no contact</span></figcaption>
+        </figure>
+      </div>
+    </section>
+    <section class="scene" id="lidar-baffles">
+      <div class="head"><h3>Slalom between baffle walls, level 3</h3>
+        <p>Walls stick out from alternating sides of a 4 m hallway: a slalom.</p></div>
+      <p class="stats">Level 3, 12 random courses with the lidar: reaches the goal in 100%, no falls.</p>
+      <div class="pair">
+        <figure class="clip stage2">
+          <div class="frame"><video src="videos/stage2_baffles_L3_s0.mp4" poster="posters/stage2_baffles_L3_s0.jpg"
+            muted loop playsinline preload="none" controls></video></div>
+          <figcaption><span class="tag">Stage 2</span><span class="kind">Planner + RL tracking policy · physics (exact obstacle list)</span>
+            <span class="run">This run: reached the goal in 36 s · no fall · no contact</span></figcaption>
+        </figure>
+        <figure class="clip stage3">
+          <div class="frame"><video src="videos/stage3_baffles_L3_s0.mp4" poster="posters/stage3_baffles_L3_s0.jpg"
+            muted loop playsinline preload="none" controls></video></div>
+          <figcaption><span class="tag">Stage 3</span><span class="kind">Physics · obstacles from the head lidar (no safety margin)</span>
+            <span class="run">This run: reached the goal in 41 s · no fall · contact in under 1% of frames</span></figcaption>
+        </figure>
+      </div>
+    </section>
+    <section class="scene" id="lidar-mixed">
+      <div class="head"><h3>Mixed course, level 2</h3>
+        <p>Three random sections (posts, a door, baffles, box clutter, a low ceiling) in a 6 m hallway.</p></div>
+      <p class="stats">Level 2, 12 random courses with the lidar: reaches the goal in 83%, falls in 8%.</p>
+      <div class="pair">
+        <figure class="clip stage2">
+          <div class="frame"><video src="videos/stage2_mixed_L2_s0.mp4" poster="posters/stage2_mixed_L2_s0.jpg"
+            muted loop playsinline preload="none" controls></video></div>
+          <figcaption><span class="tag">Stage 2</span><span class="kind">Planner + RL tracking policy · physics (exact obstacle list)</span>
+            <span class="run">This run: reached the goal in 35 s · no fall · contact in under 1% of frames</span></figcaption>
+        </figure>
+        <figure class="clip stage3">
+          <div class="frame"><video src="videos/stage3_mixed_L2_s0.mp4" poster="posters/stage3_mixed_L2_s0.jpg"
+            muted loop playsinline preload="none" controls></video></div>
+          <figcaption><span class="tag">Stage 3</span><span class="kind">Physics · obstacles from the head lidar (no safety margin)</span>
+            <span class="run">This run: reached the goal in 38 s · no fall · contact in 1% of frames</span></figcaption>
+        </figure>
+      </div>
+    </section>
+    <section class="scene" id="lidar-squeeze">
+      <div class="head"><h3>Slits narrower than the robot, level 2</h3>
+        <p>Four walls across a 4 m hallway, each with an opening of 0.55 m at level 3, narrower than the robot&#x27;s 0.64 m span: it turns sideways to fit.</p></div>
+      <p class="stats">Level 2, 12 random courses with the lidar: reaches the goal in 100%, no falls.</p>
+      <div class="pair">
+        <figure class="clip stage2">
+          <div class="frame"><video src="videos/stage2_squeeze_L2_s0.mp4" poster="posters/stage2_squeeze_L2_s0.jpg"
+            muted loop playsinline preload="none" controls></video></div>
+          <figcaption><span class="tag">Stage 2</span><span class="kind">Planner + RL tracking policy · physics (exact obstacle list)</span>
+            <span class="run">This run: reached the goal in 26 s · no fall · contact in 1% of frames</span></figcaption>
+        </figure>
+        <figure class="clip stage3">
+          <div class="frame"><video src="videos/stage3_squeeze_L2_s0.mp4" poster="posters/stage3_squeeze_L2_s0.jpg"
+            muted loop playsinline preload="none" controls></video></div>
+          <figcaption><span class="tag">Stage 3</span><span class="kind">Physics · obstacles from the head lidar (no safety margin, disks at the hit centroids)</span>
+            <span class="run">This run: reached the goal in 29 s · no fall · contact in 1% of frames</span></figcaption>
+        </figure>
+      </div>
+    </section>
+    <section class="scene" id="lidar-gauntlet">
+      <div class="head"><h3>Gauntlet, level 1</h3>
+        <p>A 4 m hallway: a slit, a 0.95 m ceiling, a channel and another slit (0.55 m openings), with three people crossing between the sections.</p></div>
+      <p class="stats">Level 1, 12 random courses with the lidar: reaches the goal in 83%, falls in 17%.</p>
+      <div class="pair">
+        <figure class="clip stage2">
+          <div class="frame"><video src="videos/stage2_gauntlet_L1_s0.mp4" poster="posters/stage2_gauntlet_L1_s0.jpg"
+            muted loop playsinline preload="none" controls></video></div>
+          <figcaption><span class="tag">Stage 2</span><span class="kind">Planner + RL tracking policy · physics (exact obstacle list)</span>
+            <span class="run">This run: reached the goal in 35 s · no fall · contact in 2% of frames</span></figcaption>
+        </figure>
+        <figure class="clip stage3">
+          <div class="frame"><video src="videos/stage3_gauntlet_L1_s0.mp4" poster="posters/stage3_gauntlet_L1_s0.jpg"
+            muted loop playsinline preload="none" controls></video></div>
+          <figcaption><span class="tag">Stage 3</span><span class="kind">Physics · obstacles from the head lidar (no safety margin, disks at the hit centroids)</span>
+            <span class="run">This run: reached the goal in 26 s · no fall · contact in 1% of frames</span></figcaption>
+        </figure>
+      </div>
+    </section>
+    <section class="scene" id="lidar-boxes">
+      <div class="head"><h3>Field of boxes, level 3</h3>
+        <p>An open field of randomly sized, randomly rotated boxes.</p></div>
+      <p class="stats">Level 3, 12 random courses with the lidar: reaches the goal in 92%, no falls.</p>
+      <div class="pair">
+        <figure class="clip stage2">
+          <div class="frame"><video src="videos/stage2_boxes_L3_s0.mp4" poster="posters/stage2_boxes_L3_s0.jpg"
+            muted loop playsinline preload="none" controls></video></div>
+          <figcaption><span class="tag">Stage 2</span><span class="kind">Planner + RL tracking policy · physics (exact obstacle list)</span>
+            <span class="run">This run: reached the goal in 22 s · no fall · contact in 1% of frames</span></figcaption>
+        </figure>
+        <figure class="clip stage3">
+          <div class="frame"><video src="videos/stage3_boxes_L3_s0.mp4" poster="posters/stage3_boxes_L3_s0.jpg"
+            muted loop playsinline preload="none" controls></video></div>
+          <figcaption><span class="tag">Stage 3</span><span class="kind">Physics · obstacles from the head lidar (first setting, 5 cm safety margin)</span>
+            <span class="run">This run: reached the goal in 27 s · no fall · no contact</span></figcaption>
+        </figure>
+      </div>
+    </section>
+    <section class="scene" id="lidar-crossing">
+      <div class="head"><h3>People crossing the hallway, level 1</h3>
+        <p>Ten people walk back and forth across a 6 m hallway at 1.2 m/s, ignoring the robot.</p></div>
+      <p class="stats">Level 1, 12 random courses with the lidar: reaches the goal in 92%, falls in 8%.</p>
+      <div class="pair">
+        <figure class="clip stage2">
+          <div class="frame"><video src="videos/stage2_crossing_L1_s0.mp4" poster="posters/stage2_crossing_L1_s0.jpg"
+            muted loop playsinline preload="none" controls></video></div>
+          <figcaption><span class="tag">Stage 2</span><span class="kind">Planner + RL tracking policy · physics (exact obstacle list)</span>
+            <span class="run">This run: reached the goal in 24 s · no fall · contact in under 1% of frames</span></figcaption>
+        </figure>
+        <figure class="clip stage3">
+          <div class="frame"><video src="videos/stage3_crossing_L1_s0.mp4" poster="posters/stage3_crossing_L1_s0.jpg"
+            muted loop playsinline preload="none" controls></video></div>
+          <figcaption><span class="tag">Stage 3</span><span class="kind">Physics · obstacles from the head lidar (first setting, 5 cm safety margin)</span>
+            <span class="run">This run: reached the goal in 24 s · no fall · contact in under 1% of frames</span></figcaption>
+        </figure>
+      </div>
+    </section>
+  </section>
   </main>
 </div>
 <script>
